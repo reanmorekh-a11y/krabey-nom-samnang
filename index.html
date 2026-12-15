@@ -11,6 +11,9 @@
     <!-- Tone.js for Synthesized Traditional Drum & Celebration Sound Effects -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
 
+    <!-- SheetJS for Excel (.xlsx, .xls, .csv) Import & Export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
     <!-- Khmer Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -277,13 +280,45 @@
             <aside id="sidebarPanel" class="lg:col-span-4 flex flex-col gap-4">
                 <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
                     <div class="flex items-center justify-between border-b border-amber-200/70 pb-3">
-                        <h2 class="font-bold text-lg text-amber-900 flex items-center gap-2">
-                            <span>📋</span>
-                            <span>បញ្ជីឈ្មោះសិស្ស</span>
-                        </h2>
+                        <div>
+                            <h2 class="font-bold text-lg text-amber-900 flex items-center gap-2">
+                                <span>📋</span>
+                                <span>បញ្ជីឈ្មោះសិស្ស</span>
+                            </h2>
+                            <span id="autoSaveBadge" class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 mt-0.5 transition-opacity duration-300">
+                                <span>✓</span>
+                                <span>បានរក្សាទុកស្វ័យប្រវត្តិ</span>
+                            </span>
+                        </div>
                         <span id="sidebarCountBadge" class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full border border-amber-200">
                             0 នាក់
                         </span>
+                    </div>
+
+                    <!-- Multi-Class Management Bar -->
+                    <div class="bg-amber-50/90 border border-amber-200/90 rounded-2xl p-2.5 flex flex-col gap-2">
+                        <div class="flex items-center justify-between">
+                            <label for="classSelect" class="text-xs font-bold text-amber-900 flex items-center gap-1">
+                                <span>🏫</span> ជ្រើសរើសថ្នាក់រៀន៖
+                            </label>
+                            <div class="flex items-center gap-1">
+                                <button id="addClassBtn" type="button" title="បង្កើតថ្នាក់ថ្មី"
+                                    class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold px-2 py-1 rounded-lg transition">
+                                    + ថ្មី
+                                </button>
+                                <button id="renameClassBtn" type="button" title="ប្ដូរឈ្មោះថ្នាក់"
+                                    class="bg-amber-200 hover:bg-amber-300 active:scale-95 text-amber-950 text-xs font-bold px-2 py-1 rounded-lg transition">
+                                    ✏️
+                                </button>
+                                <button id="deleteClassBtn" type="button" title="លុបថ្នាក់នេះ"
+                                    class="bg-rose-100 hover:bg-rose-200 active:scale-95 text-rose-700 text-xs font-bold px-2 py-1 rounded-lg transition">
+                                    🗑️
+                                </button>
+                            </div>
+                        </div>
+                        <select id="classSelect"
+                            class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm font-bold text-stone-800 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition cursor-pointer">
+                        </select>
                     </div>
 
                     <!-- Student Names Input -->
@@ -291,9 +326,28 @@
                         <label for="studentInput" class="block text-xs font-semibold text-stone-600 mb-1.5">
                             បញ្ចូលឈ្មោះសិស្ស (មួយបន្ទាត់មួយឈ្មោះ)៖
                         </label>
-                        <textarea id="studentInput" rows="9"
+                        <textarea id="studentInput" rows="7"
                             placeholder="ឧទាហរណ៍៖&#10;សុខា&#10;ដារ៉ា&#10;បុប្ផា..."
                             class="w-full rounded-2xl border-2 border-amber-200/90 focus:border-amber-500 focus:ring-4 focus:ring-amber-200/50 outline-none p-3 text-sm sm:text-base font-medium text-stone-800 bg-white/80 custom-scroll transition resize-y"></textarea>
+                    </div>
+
+                    <!-- Excel / TXT Import & Export Actions -->
+                    <div class="flex flex-col gap-2">
+                        <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv,.txt" class="hidden">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="importBtn" type="button"
+                                class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs sm:text-sm py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
+                                <span>📥</span> នាំចូល Excel/TXT
+                            </button>
+                            <button id="exportExcelBtn" type="button"
+                                class="bg-sky-600 hover:bg-sky-700 active:scale-95 text-white font-bold text-xs sm:text-sm py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
+                                <span>📤</span> នាំចេញ Excel
+                            </button>
+                        </div>
+                        <button id="downloadTemplateBtn" type="button"
+                            class="w-full bg-white hover:bg-amber-50 active:scale-95 text-amber-900 border border-amber-300 font-bold text-xs py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+                            <span>📄</span> ទាញយកគំរូ Excel (.xlsx)
+                        </button>
                     </div>
 
                     <!-- Quick List Actions -->
@@ -395,6 +449,27 @@
         </div>
     </div>
 
+    <!-- Class Create / Rename Modal (Replaces browser prompt) -->
+    <div id="classModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+        <div class="pointer-events-auto animate-modal bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 border-amber-400">
+            <h3 id="classModalTitle" class="font-bold text-lg text-amber-950 mb-3 flex items-center gap-2">
+                <span>🏫</span> បង្កើតថ្នាក់រៀនថ្មី
+            </h3>
+            <input id="classNameInput" type="text" placeholder="ឧទាហរណ៍៖ ថ្នាក់ទី ៤ ខ"
+                class="w-full rounded-xl border-2 border-amber-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-100 outline-none px-3.5 py-2.5 text-sm font-bold text-stone-800 mb-4">
+            <div class="flex justify-end gap-2">
+                <button id="cancelClassModalBtn" type="button"
+                    class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-sm transition">
+                    បោះបង់
+                </button>
+                <button id="saveClassModalBtn" type="button"
+                    class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">
+                    រក្សាទុក
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         /**
          * =====================================================================
@@ -428,9 +503,13 @@
         ];
 
         const SKY_HEIGHT = 82;
+        const STORAGE_KEY = 'krabey_nom_samnang_data_2026_v1';
 
         // Global Game State
         const state = {
+            classes: [],            // [{ id, name, students: [], history: [{ name, time }] }]
+            activeClassId: null,
+            classModalMode: 'create',
             racers: [],
             history: [],
             isRacing: false,
@@ -486,6 +565,294 @@
         const closeModalBtn = document.getElementById('closeModalBtn');
         const modalRemoveBtn = document.getElementById('modalRemoveBtn');
         const modalPlayAgainBtn = document.getElementById('modalPlayAgainBtn');
+
+        // Persistence, Multi-Class & Excel DOM Elements
+        const autoSaveBadge = document.getElementById('autoSaveBadge');
+        const classSelect = document.getElementById('classSelect');
+        const addClassBtn = document.getElementById('addClassBtn');
+        const renameClassBtn = document.getElementById('renameClassBtn');
+        const deleteClassBtn = document.getElementById('deleteClassBtn');
+        const classModal = document.getElementById('classModal');
+        const classModalTitle = document.getElementById('classModalTitle');
+        const classNameInput = document.getElementById('classNameInput');
+        const cancelClassModalBtn = document.getElementById('cancelClassModalBtn');
+        const saveClassModalBtn = document.getElementById('saveClassModalBtn');
+        const importFileInput = document.getElementById('importFileInput');
+        const importBtn = document.getElementById('importBtn');
+        const exportExcelBtn = document.getElementById('exportExcelBtn');
+        const downloadTemplateBtn = document.getElementById('downloadTemplateBtn');
+
+        // =====================================================================
+        // LOCALSTORAGE PERSISTENCE & MULTI-CLASS MANAGEMENT
+        // =====================================================================
+        function getActiveClass() {
+            return state.classes.find(c => c.id === state.activeClassId) || state.classes[0];
+        }
+
+        function saveToStorage() {
+            try {
+                const activeCls = getActiveClass();
+                if (activeCls) {
+                    activeCls.students = parseNamesFromInput();
+                    activeCls.history = state.history;
+                }
+                const payload = {
+                    classes: state.classes,
+                    activeClassId: state.activeClassId,
+                    raceDuration: state.raceDuration,
+                    autoRemove: state.autoRemove,
+                    soundEnabled: state.soundEnabled
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+
+                // Subtle auto-saved pulse
+                if (autoSaveBadge) {
+                    autoSaveBadge.classList.add('opacity-50');
+                    setTimeout(() => autoSaveBadge.classList.remove('opacity-50'), 180);
+                }
+            } catch (err) {
+                console.warn('LocalStorage save failed:', err);
+            }
+        }
+
+        function loadFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const data = JSON.parse(raw);
+                    if (Array.isArray(data.classes) && data.classes.length > 0) {
+                        state.classes = data.classes;
+                        state.activeClassId = data.activeClassId || data.classes[0].id;
+                        if ([5, 8, 12].includes(data.raceDuration)) state.raceDuration = data.raceDuration;
+                        if (typeof data.autoRemove === 'boolean') state.autoRemove = data.autoRemove;
+                        if (typeof data.soundEnabled === 'boolean') state.soundEnabled = data.soundEnabled;
+                    }
+                }
+            } catch (err) {
+                console.warn('LocalStorage load failed:', err);
+            }
+
+            if (state.classes.length === 0) {
+                const defaultId = 'cls_' + Date.now();
+                state.classes = [{
+                    id: defaultId,
+                    name: 'ថ្នាក់ទី ៤ ក',
+                    students: [...SAMPLE_NAMES],
+                    history: []
+                }];
+                state.activeClassId = defaultId;
+            }
+
+            // Apply saved UI settings
+            autoRemoveToggle.checked = state.autoRemove;
+            soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
+            soundLabel.textContent = state.soundEnabled ? 'សំឡេង៖ បើក' : 'សំឡេង៖ បិទ';
+            document.querySelectorAll('.duration-btn').forEach(b => {
+                const isSelected = Number(b.dataset.duration) === state.raceDuration;
+                b.className = isSelected
+                    ? 'duration-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition border-amber-500 bg-amber-500 text-white shadow-sm'
+                    : 'duration-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition border-amber-200 bg-white text-stone-600 hover:bg-amber-50';
+            });
+
+            renderClassSelector();
+            applyActiveClassToUI();
+        }
+
+        function renderClassSelector() {
+            classSelect.innerHTML = state.classes.map(cls =>
+                `<option value="${escapeHTML(cls.id)}" ${cls.id === state.activeClassId ? 'selected' : ''}>${escapeHTML(cls.name)} (${cls.students.length} នាក់)</option>`
+            ).join('');
+        }
+
+        function applyActiveClassToUI() {
+            const activeCls = getActiveClass();
+            if (!activeCls) return;
+            studentInput.value = activeCls.students.join('\n');
+            state.history = Array.isArray(activeCls.history) ? activeCls.history : [];
+            syncRacersFromInput(false);
+            renderHistory();
+        }
+
+        function openClassModal(mode) {
+            if (state.isRacing || state.isCountingDown) return;
+            state.classModalMode = mode;
+            if (mode === 'create') {
+                classModalTitle.innerHTML = '<span>🏫</span> បង្កើតថ្នាក់រៀនថ្មី';
+                classNameInput.value = '';
+            } else {
+                const activeCls = getActiveClass();
+                classModalTitle.innerHTML = '<span>✏️</span> ប្ដូរឈ្មោះថ្នាក់រៀន';
+                classNameInput.value = activeCls ? activeCls.name : '';
+            }
+            classModal.classList.remove('hidden');
+            setTimeout(() => classNameInput.focus(), 50);
+        }
+
+        // =====================================================================
+        // EXCEL (.xlsx, .xls, .csv) & TXT IMPORT / EXPORT (SheetJS)
+        // =====================================================================
+        function extractNamesFromSheetRows(rows) {
+            if (!Array.isArray(rows) || rows.length === 0) return [];
+
+            // Detect header row containing Khmer/English name column
+            const headerKeywords = ['ឈ្មោះ', 'គោត្តនាម', 'នាម', 'សិស្ស', 'name', 'student', 'full name'];
+            let nameColIdx = -1;
+            let startRow = 0;
+
+            for (let r = 0; r < Math.min(rows.length, 5); r++) {
+                const row = rows[r];
+                if (!Array.isArray(row)) continue;
+                for (let c = 0; c < row.length; c++) {
+                    const cellText = String(row[c] ?? '').trim().toLowerCase();
+                    if (headerKeywords.some(kw => cellText.includes(kw))) {
+                        nameColIdx = c;
+                        startRow = r + 1;
+                        break;
+                    }
+                }
+                if (nameColIdx !== -1) break;
+            }
+
+            // Fallback: pick first column that contains non-numeric text (skipping index columns like ល.រ / 1, 2, 3)
+            if (nameColIdx === -1) {
+                const maxCols = Math.max(...rows.slice(0, 10).map(r => (Array.isArray(r) ? r.length : 0)));
+                for (let c = 0; c < maxCols; c++) {
+                    let textCount = 0;
+                    for (let r = 0; r < Math.min(rows.length, 15); r++) {
+                        const val = String(rows[r]?.[c] ?? '').trim();
+                        if (val && isNaN(Number(val)) && !['ល.រ', 'លេខរៀង', 'no', 'no.', '#'].includes(val.toLowerCase())) {
+                            textCount++;
+                        }
+                    }
+                    if (textCount > 0) {
+                        nameColIdx = c;
+                        break;
+                    }
+                }
+            }
+
+            if (nameColIdx === -1) nameColIdx = 0;
+
+            const extracted = [];
+            for (let r = startRow; r < rows.length; r++) {
+                const val = String(rows[r]?.[nameColIdx] ?? '').trim();
+                if (!val) continue;
+                const lower = val.toLowerCase();
+                if (headerKeywords.some(kw => lower === kw) || ['ល.រ', 'លេខរៀង', 'no', 'no.'].includes(lower)) continue;
+                if (!isNaN(Number(val))) continue;
+                extracted.push(val);
+            }
+            return extracted;
+        }
+
+        function handleFileImport(file) {
+            if (!file) return;
+            const ext = file.name.split('.').pop().toLowerCase();
+
+            if (ext === 'txt') {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const names = String(e.target.result || '')
+                        .split(/\r?\n/)
+                        .map(s => s.trim())
+                        .filter(Boolean);
+                    if (names.length === 0) {
+                        showToast('រកមិនឃើញឈ្មោះសិស្សក្នុងឯកសារ TXT ទេ!', 'warning');
+                        return;
+                    }
+                    studentInput.value = names.join('\n');
+                    syncRacersFromInput(true);
+                    showToast(`បាននាំចូលឈ្មោះសិស្ស ${names.length} នាក់ពីឯកសារ TXT!`, 'success');
+                };
+                reader.readAsText(file, 'UTF-8');
+                return;
+            }
+
+            if (typeof XLSX === 'undefined') {
+                showToast('មិនអាចផ្ទុកបណ្ណាល័យ Excel បានទេ សូមពិនិត្យអ៊ីនធឺណិត!', 'warning');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+                    const names = extractNamesFromSheetRows(rows);
+
+                    if (names.length === 0) {
+                        showToast('រកមិនឃើញឈ្មោះសិស្សក្នុងឯកសារ Excel ទេ!', 'warning');
+                        return;
+                    }
+
+                    studentInput.value = names.join('\n');
+                    syncRacersFromInput(true);
+                    showToast(`បាននាំចូលឈ្មោះសិស្ស ${names.length} នាក់ដោយជោគជ័យ!`, 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('មានបញ្ហាក្នុងការអានឯកសារ Excel!', 'warning');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function exportToExcel() {
+            if (typeof XLSX === 'undefined') {
+                showToast('មិនអាចផ្ទុកបណ្ណាល័យ Excel បានទេ!', 'warning');
+                return;
+            }
+            const activeCls = getActiveClass();
+            const clsName = activeCls ? activeCls.name : 'បញ្ជីសិស្ស';
+            const students = parseNamesFromInput();
+
+            const wb = XLSX.utils.book_new();
+
+            // Sheet 1: Active Student List
+            const studentRows = [['ល.រ', 'គោត្តនាម និងនាម']];
+            students.forEach((name, idx) => studentRows.push([idx + 1, name]));
+            const wsStudents = XLSX.utils.aoa_to_sheet(studentRows);
+            wsStudents['!cols'] = [{ wch: 8 }, { wch: 30 }];
+            XLSX.utils.book_append_sheet(wb, wsStudents, 'បញ្ជីឈ្មោះសិស្ស');
+
+            // Sheet 2: Winner History
+            const historyRows = [['លំដាប់', 'ឈ្មោះសិស្សឈ្នះ', 'ម៉ោងដែលបានចាប់']];
+            state.history.forEach((item, idx) => {
+                const name = typeof item === 'string' ? item : item.name;
+                const time = typeof item === 'string' ? '-' : (item.time || '-');
+                historyRows.push([idx + 1, name, time]);
+            });
+            const wsHistory = XLSX.utils.aoa_to_sheet(historyRows);
+            wsHistory['!cols'] = [{ wch: 10 }, { wch: 30 }, { wch: 24 }];
+            XLSX.utils.book_append_sheet(wb, wsHistory, 'ប្រវត្តិអ្នកឈ្នះ');
+
+            const safeFilename = `ក្របីនាំសំណាង_${clsName.replace(/[\\/:*?"<>|]/g, '_')}.xlsx`;
+            XLSX.writeFile(wb, safeFilename);
+            showToast(`បាននាំចេញឯកសារ Excel «${clsName}» រួចរាល់!`, 'success');
+        }
+
+        function downloadExcelTemplate() {
+            if (typeof XLSX === 'undefined') {
+                showToast('មិនអាចផ្ទុកបណ្ណាល័យ Excel បានទេ!', 'warning');
+                return;
+            }
+            const wb = XLSX.utils.book_new();
+            const templateRows = [
+                ['ល.រ', 'គោត្តនាម និងនាម'],
+                [1, 'សុខា'],
+                [2, 'ដារ៉ា'],
+                [3, 'បុប្ផា'],
+                [4, 'វិបុល'],
+                [5, 'ម៉ាលី']
+            ];
+            const ws = XLSX.utils.aoa_to_sheet(templateRows);
+            ws['!cols'] = [{ wch: 8 }, { wch: 28 }];
+            XLSX.utils.book_append_sheet(wb, ws, 'គំរូឈ្មោះសិស្ស');
+            XLSX.writeFile(wb, 'គំរូ_បញ្ជីឈ្មោះសិស្ស_ក្របីនាំសំណាង.xlsx');
+            showToast('បានទាញយកឯកសារគំរូ Excel រួចរាល់!', 'info');
+        }
 
         // =====================================================================
         // SOUND ENGINE (Tone.js - Synthesized Traditional Drums & Fanfare)
@@ -608,7 +975,7 @@
             return idx % 2 === 1;
         }
 
-        function syncRacersFromInput() {
+        function syncRacersFromInput(shouldSave = true) {
             if (state.isRacing || state.isCountingDown) return;
 
             const names = parseNamesFromInput();
@@ -647,8 +1014,29 @@
                 ? 'ត្រៀមខ្លួនរួចរាល់! ចុច «ចាប់ផ្ដើមប្រណាំង»'
                 : 'សូមបញ្ចូលឈ្មោះសិស្សដើម្បីចាប់ផ្ដើមប្រណាំង';
 
+            if (shouldSave) {
+                saveToStorage();
+                renderClassSelector();
+            }
+
             resizeCanvas();
         }
+
+        window.restoreSingleHistory = function(idx) {
+            if (state.isRacing || state.isCountingDown) return;
+            const item = state.history[idx];
+            if (!item) return;
+            const name = typeof item === 'string' ? item : item.name;
+            const current = parseNamesFromInput();
+            if (!current.includes(name)) {
+                current.push(name);
+                studentInput.value = current.join('\n');
+            }
+            state.history.splice(idx, 1);
+            renderHistory();
+            syncRacersFromInput(true);
+            showToast(`បានបញ្ចូលឈ្មោះ «${name}» មកក្នុងបញ្ជីវិញ!`, 'success');
+        };
 
         function renderHistory() {
             historyCount.textContent = state.history.length;
@@ -657,12 +1045,19 @@
                 return;
             }
 
-            historyList.innerHTML = state.history.map((name, idx) => `
-                <span class="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-100 to-yellow-100 border border-amber-300 text-amber-950 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-full shadow-sm">
-                    <span class="text-amber-600">#${idx + 1}</span>
-                    <span>${escapeHTML(name)}</span>
-                </span>
-            `).join('');
+            historyList.innerHTML = state.history.map((item, idx) => {
+                const name = typeof item === 'string' ? item : item.name;
+                return `
+                    <span class="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-100 to-yellow-100 border border-amber-300 text-amber-950 font-bold text-xs sm:text-sm pl-3 pr-1.5 py-1 rounded-full shadow-sm">
+                        <span class="text-amber-600">#${idx + 1}</span>
+                        <span>${escapeHTML(name)}</span>
+                        <button type="button" onclick="restoreSingleHistory(${idx})" title="បញ្ចូលឈ្មោះនេះមកវិញ"
+                            class="ml-0.5 w-5 h-5 rounded-full bg-white/80 hover:bg-emerald-500 hover:text-white text-emerald-700 flex items-center justify-center text-[11px] transition">
+                            ↩
+                        </button>
+                    </span>
+                `;
+            }).join('');
         }
 
         function escapeHTML(str) {
@@ -1380,9 +1775,9 @@
             const winnerY = SKY_HEIGHT + winner.id * state.laneHeight + state.laneHeight / 2;
             spawnConfettiBurst(finishX, winnerY);
             spawnConfettiBurst(state.canvasWidth * 0.5, SKY_HEIGHT + 70);
-
-            // Save to history
-            state.history.push(winner.name);
+            // Save to history with timestamp
+            const nowTime = new Date().toLocaleTimeString('km-KH', { hour: '2-digit', minute: '2-digit' });
+            state.history.push({ name: winner.name, time: nowTime });
             renderHistory();
 
             // Update status
@@ -1402,6 +1797,8 @@
                 modalRemoveBtn.classList.remove('hidden');
             }
 
+            saveToStorage();
+            renderClassSelector();
             setControlsDisabled(false);
 
             setTimeout(() => {
@@ -1513,7 +1910,90 @@
         // =====================================================================
         // UI EVENT LISTENERS
         // =====================================================================
-        studentInput.addEventListener('input', syncRacersFromInput);
+        studentInput.addEventListener('input', () => syncRacersFromInput(true));
+
+        // Multi-Class Events
+        classSelect.addEventListener('change', (e) => {
+            if (state.isRacing || state.isCountingDown) {
+                e.target.value = state.activeClassId;
+                return;
+            }
+            saveToStorage();
+            state.activeClassId = e.target.value;
+            applyActiveClassToUI();
+            saveToStorage();
+            const activeCls = getActiveClass();
+            showToast(`បានប្ដូរទៅកាន់ «${activeCls.name}»!`, 'info');
+        });
+
+        addClassBtn.addEventListener('click', () => openClassModal('create'));
+        renameClassBtn.addEventListener('click', () => openClassModal('rename'));
+
+        deleteClassBtn.addEventListener('click', () => {
+            if (state.isRacing || state.isCountingDown) return;
+            if (state.classes.length <= 1) {
+                showToast('ត្រូវមានថ្នាក់រៀនយ៉ាងតិច ១ ថ្នាក់!', 'warning');
+                return;
+            }
+            const activeCls = getActiveClass();
+            const removedName = activeCls.name;
+            state.classes = state.classes.filter(c => c.id !== state.activeClassId);
+            state.activeClassId = state.classes[0].id;
+            renderClassSelector();
+            applyActiveClassToUI();
+            saveToStorage();
+            showToast(`បានលុប «${removedName}» រួចរាល់!`, 'info');
+        });
+
+        cancelClassModalBtn.addEventListener('click', () => classModal.classList.add('hidden'));
+
+        saveClassModalBtn.addEventListener('click', () => {
+            const newName = classNameInput.value.trim();
+            if (!newName) {
+                showToast('សូមបញ្ចូលឈ្មោះថ្នាក់រៀន!', 'warning');
+                return;
+            }
+            if (state.classModalMode === 'create') {
+                saveToStorage();
+                const newId = 'cls_' + Date.now();
+                state.classes.push({
+                    id: newId,
+                    name: newName,
+                    students: [],
+                    history: []
+                });
+                state.activeClassId = newId;
+                applyActiveClassToUI();
+                showToast(`បានបង្កើត «${newName}» ដោយជោគជ័យ!`, 'success');
+            } else {
+                const activeCls = getActiveClass();
+                if (activeCls) activeCls.name = newName;
+                showToast(`បានប្ដូរឈ្មោះទៅជា «${newName}»!`, 'success');
+            }
+            saveToStorage();
+            renderClassSelector();
+            classModal.classList.add('hidden');
+        });
+
+        classNameInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') saveClassModalBtn.click();
+            if (e.key === 'Escape') classModal.classList.add('hidden');
+        });
+
+        // Excel / TXT Import & Export Events
+        importBtn.addEventListener('click', () => {
+            if (state.isRacing || state.isCountingDown) return;
+            importFileInput.value = '';
+            importFileInput.click();
+        });
+
+        importFileInput.addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (file) handleFileImport(file);
+        });
+
+        exportExcelBtn.addEventListener('click', exportToExcel);
+        downloadTemplateBtn.addEventListener('click', downloadExcelTemplate);
 
         startRaceBtn.addEventListener('click', startRaceFlow);
 
@@ -1559,7 +2039,55 @@
         clearHistoryBtn.addEventListener('click', () => {
             state.history = [];
             renderHistory();
+            saveToStorage();
             showToast('បានលុបប្រវត្តិអ្នកឈ្នះ!', 'info');
+        });
+
+        restoreHistoryBtn.addEventListener('click', () => {
+            if (state.isRacing || state.isCountingDown) return;
+            if (state.history.length === 0) {
+                showToast('មិនមានឈ្មោះក្នុងប្រវត្តិដើម្បីបញ្ចូលមកវិញទេ!', 'warning');
+                return;
+            }
+            const current = parseNamesFromInput();
+            const merged = [...current];
+            state.history.forEach(item => {
+                const name = typeof item === 'string' ? item : item.name;
+                if (!merged.includes(name)) merged.push(name);
+            });
+            studentInput.value = merged.join('\n');
+            state.history = [];
+            renderHistory();
+            syncRacersFromInput(true);
+            showToast('បានបញ្ចូលឈ្មោះសិស្សពីប្រវត្តិមកវិញរួចរាល់!', 'success');
+        });
+
+        // Duration Selector Buttons
+        document.querySelectorAll('.duration-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (state.isRacing || state.isCountingDown) return;
+                state.raceDuration = Number(btn.dataset.duration);
+                document.querySelectorAll('.duration-btn').forEach(b => {
+                    b.className = 'duration-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition border-amber-200 bg-white text-stone-600 hover:bg-amber-50';
+                });
+                btn.className = 'duration-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition border-amber-500 bg-amber-500 text-white shadow-sm';
+                saveToStorage();
+            });
+        });
+
+        // Auto-Remove Toggle
+        autoRemoveToggle.addEventListener('change', (e) => {
+            state.autoRemove = e.target.checked;
+            saveToStorage();
+        });
+
+        // Sound Toggle
+        soundToggleBtn.addEventListener('click', async () => {
+            await SoundFX.init();
+            state.soundEnabled = !state.soundEnabled;
+            soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
+            soundLabel.textContent = state.soundEnabled ? 'សំឡេង៖ បើក' : 'សំឡេង៖ បិទ';
+            saveToStorage();
         });
 
         restoreHistoryBtn.addEventListener('click', () => {
@@ -1650,9 +2178,7 @@
         // =====================================================================
         window.onload = function () {
             initClouds();
-            studentInput.value = SAMPLE_NAMES.join('\n');
-            syncRacersFromInput();
-            renderHistory();
+            loadFromStorage();
             requestAnimationFrame(animate);
         };
     </script>
